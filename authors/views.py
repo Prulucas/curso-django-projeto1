@@ -2,7 +2,8 @@ from django.contrib import messages
 from django.http import Http404
 from django.shortcuts import redirect, render
 from django.urls import reverse
-from django.contrib.auth import authenticate,  login
+from django.contrib.auth import authenticate,  login, logout
+from django.contrib.auth.decorators import login_required
 
 from .forms import RegisterForm, LoginForm
 
@@ -14,7 +15,7 @@ def register_view(request):
     form = RegisterForm(register_form_data)
     return render(request, 'authors/pages/register_view.html', {
         'form': form,
-        'form:action': reverse('authors:register_create'),
+        'form_action': reverse('authors:register_create'),
     })
 
 
@@ -23,16 +24,17 @@ def register_create(request):
         raise Http404()
 
     POST = request.POST
-    request.session['register_form_data'] = POST  # Salvando na sessão
+    request.session['register_form_data'] = POST
     form = RegisterForm(POST)
 
     if form.is_valid():
-        user = form.save(commit=False)  # instanciando o model
-        user.set_password(user.password)  # criptografando a senha
+        user = form.save(commit=False)
+        user.set_password(user.password)
         user.save()
         messages.success(request, 'Your user is created, please log in.')
 
         del (request.session['register_form_data'])
+        return redirect(reverse('authors:login'))
 
     return redirect('authors:register')
 
@@ -67,3 +69,9 @@ def login_create(request):
     else:
         messages.error(request, 'Invalid username or password')
     return redirect(login_url)
+
+
+@login_required(login_url='authors:login', redirect_field_name='next')
+def logout_view(request):
+    logout('request')
+    return redirect(reverse('authors:login'))
