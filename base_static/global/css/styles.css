@@ -361,6 +361,20 @@ h6 {
   background-color: var(--color-primary-dark-hover);
 }
 
+.inline-form {
+  display: inline;
+}
+
+.plaintext-button {
+  display: inline;
+  border: none;
+  background: none;
+  cursor: pointer;
+  color: var(--color-primary);
+  font-size: 1.6rem;
+}
+
+
 /* Messages */
 .messages-container {
   display: flex;
